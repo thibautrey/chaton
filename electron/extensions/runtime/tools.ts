@@ -90,6 +90,11 @@ export function buildExtensionToolDefinitions(
         return {
           content: [{ type: 'text', text: JSON.stringify(result.data ?? null, null, 2) }],
           details: { extensionId, apiName, exposedToolName: resolvedName.resolved, ok: true, data: result.data ?? null },
+          // Match the contract used by the error paths: downstream renderer
+          // consumers (and unit tests) read `isError` directly off the
+          // result object so they don't have to re-parse `details.ok` or
+          // inspect the message text to distinguish success from failure.
+          isError: false,
         }
       },
     })

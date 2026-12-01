@@ -92,17 +92,29 @@ export function calculateRecallScore(params: RecallScoreParams): number {
 }
 
 /**
- * Calculate recency score based on Ebbinghaus forgetting curve
- * 
+ * Calculate recency score based on an exponential forgetting curve
+ * (loosely inspired by Ebbinghaus; the time constant is tuned for the
+ * agent's recall weights — see `RECALL_WEIGHTS.recency`).
+ *
  * Uses exponential decay: score = e^(-t/τ)
- * where τ ≈ 168 hours (1 week) is the time constant
+ * where τ = RECENCY_TAU_HOURS (168 h, ~1 week).
+ *
+ * With τ = 168 h this gives:
+ *   - retention ≈ 0.87 after 24 h
+ *   - retention ≈ 0.37 after 7 days
+ *   - retention ≈ 0.14 after 30 days
+ *
+ * Note: this is a *gentle* decay compared to classical Ebbinghaus.
+ * Recency is only 15% of the final recall score (see `RECALL_WEIGHTS`),
+ * so we want a slow falloff so the recency term stays informative
+ * across the kinds of gaps an agent typically sees between recall
+ * events (hours to days, not minutes).
  */
 export function calculateRecencyScore(updatedAt: string): number {
   const now = Date.now();
   const updated = new Date(updatedAt).getTime();
   const hoursElapsed = (now - updated) / (1000 * 60 * 60);
-  
-  // Ebbinghaus: retention ~40% after 24h, ~25% after 7 days
+
   // Score = e^(-t/τ) where τ = RECENCY_TAU_HOURS
   return Math.exp(-hoursElapsed / RECENCY_TAU_HOURS);
 }

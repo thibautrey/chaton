@@ -77,8 +77,14 @@ function getSuggestionHistory(): SuggestionHistory {
     .get(AUTOMATION_SUGGESTION_SETTINGS_KEY) as { value: string } | undefined
   if (!row?.value) return {}
   try {
-    const parsed = JSON.parse(row.value) as SuggestionHistory
-    return parsed && typeof parsed === 'object' ? parsed : {}
+    const parsed = JSON.parse(row.value) as unknown
+    // Reject non-object payloads (arrays, null, primitives). `typeof []` is
+    // "object" in JS, so we must explicitly exclude arrays — otherwise an
+    // accidental array value would be returned as the history and
+    // downstream `history[pattern.id] = entry` writes would corrupt the
+    // stored shape and throw on the next read.
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
+    return parsed as SuggestionHistory
   } catch {
     return {}
   }

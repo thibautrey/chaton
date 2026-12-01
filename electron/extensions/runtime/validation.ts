@@ -48,8 +48,8 @@ export function normalizeRuntimeVersionRange(versionRange: string): string | Ext
   return value
 }
 
-export function normalizeRuntimeContextId(value: string | undefined, field: string): string | undefined | ExtensionHostCallErrorResult {
-  if (typeof value === 'undefined') return undefined
+export function normalizeRuntimeContextId(value: string | null | undefined, field: string): string | undefined | ExtensionHostCallErrorResult {
+  if (value === null || typeof value === 'undefined') return undefined
   const trimmed = value.trim()
   if (!trimmed) return undefined
   if (trimmed.length > MAX_CONTEXT_ID_LENGTH) return invalidArgs(`${field} too long`)
